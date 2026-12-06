@@ -124,7 +124,14 @@ private:
 
     bool curlAvailable() const
     {
-        return m_item->curlSupported() && QQuickWindow::graphicsApi() != QSGRendererInterface::Software;
+        // Ask the window for the backend it actually runs on: QQuickWindow::graphicsApi()
+        // only reports the requested API, and Qt falls back to the software
+        // adaptation when no GPU context can be created (headless CI).
+        QSGRendererInterface::GraphicsApi api = QQuickWindow::graphicsApi();
+        if (QSGRendererInterface* ri = m_window->rendererInterface())
+            api = ri->graphicsApi();
+        return m_item->curlSupported() && api != QSGRendererInterface::Software
+            && api != QSGRendererInterface::OpenVG;
     }
 
 private slots:

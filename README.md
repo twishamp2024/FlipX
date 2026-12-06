@@ -27,6 +27,7 @@ PDFs with a pinned build of PDFium.
 
 ## Contents
 
+- [Download](#download)
 - [Screenshots](#screenshots)
 - [Features](#features)
 - [Keyboard shortcuts](#keyboard-shortcuts-defaults)
@@ -34,6 +35,19 @@ PDFs with a pinned build of PDFium.
 - [Platform status](#platform-status) · [Known limitations](#known-limitations)
 - [Architecture](#architecture) · [Roadmap](#roadmap)
 - [Contributing](#contributing) · [License](#license)
+
+## Download
+
+Prebuilt packages are attached to each [GitHub release](https://github.com/twishamp2024/FlipX/releases/latest):
+
+| Platform | Package | How to run |
+|---|---|---|
+| Windows 10/11 x64 | `FlipX-<version>-windows-x64.zip` | Unzip anywhere and run `FlipX.exe`. No installer or admin rights needed. |
+| macOS 12+ (Apple silicon and Intel) | `FlipX-<version>-*.dmg` | Open the DMG and drag FlipX to Applications. The app is not notarized: the first time, right-click it and choose **Open**. |
+| Linux x86_64 | `FlipX-<version>-*.AppImage` or `.tar.gz` | `chmod +x FlipX-*.AppImage` and run it. |
+
+Packages are not code signed yet, so Windows SmartScreen may also ask for confirmation. To
+build from source instead, see [Building](#building).
 
 ## Screenshots
 

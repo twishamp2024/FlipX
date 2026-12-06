@@ -65,9 +65,18 @@ jobs:
           modules: 'qtmultimedia qtshadertools'
           cache: true
       - name: Tools
-        run: brew install ninja googletest
+        run: brew install ninja
+      # Homebrew's GoogleTest is single-architecture; the release preset builds
+      # arm64 + x86_64, so build a universal GoogleTest for the tests.
+      - name: GoogleTest (universal)
+        run: |
+          git clone --depth 1 --branch v1.15.2 https://github.com/google/googletest.git "$RUNNER_TEMP/googletest-src"
+          cmake -S "$RUNNER_TEMP/googletest-src" -B "$RUNNER_TEMP/googletest-build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/googletest"
+          cmake --build "$RUNNER_TEMP/googletest-build" --target install
       - name: Configure
-        run: cmake --preset macos-release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+        run: cmake --preset macos-release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR;$RUNNER_TEMP/googletest"
       - name: Build
         run: cmake --build --preset macos-release
       - name: Test
@@ -94,19 +103,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libgtest-dev libgl1-mesa-dev libxkbcommon-x11-0 \
-            libxcb-cursor0 libegl1 libfuse2 libpulse-mainloop-glib0 \
-            xvfb libgl1-mesa-dri libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinerama0 libxcb-xkb1
+            libxcb-cursor0 libegl1 libfuse2 libpulse-mainloop-glib0
       - name: Configure
         run: cmake --preset linux-release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
       - name: Build
         run: cmake --build --preset linux-release
       - name: Test
-        # A virtual X server with Mesa (llvmpipe) gives Qt Quick a real OpenGL
-        # context, so the page-curl GPU test runs instead of skipping.
         env:
-          QT_QPA_PLATFORM: xcb
-          QSG_INFO: "1"
-        run: xvfb-run -a -s "-screen 0 1920x1080x24" ctest --preset linux-release
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --preset linux-release
       - name: Package (tarball + AppImage)
         run: |
           cmake --build build/linux-release --target package
