@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/twishamp2024/FlipX/actions/workflows/build.yml"><img alt="Build" src="https://github.com/twishamp2024/FlipX/actions/workflows/build.yml/badge.svg"></a>
+  <a href="https://github.com/twishamp2024/FlipX/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/twishamp2024/FlipX"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C.svg?logo=cplusplus">
   <img alt="Qt 6" src="https://img.shields.io/badge/Qt-6.5%2B-41CD52.svg?logo=qt">
@@ -262,13 +263,15 @@ cd build/windows-mingw-release; cpack
 
 | Platform | Status |
 |---|---|
-| Windows 11 x64, MSYS2 UCRT64 GCC 16 + Qt 6.11.2, Direct3D 11 | **Built and tested here.** All tests pass; UI verified with the capture tour. The packaged ZIP was extracted and its capture tour run with a `PATH` holding only `C:\Windows` (no MSYS2 or Qt): 16 screenshots, library database working. |
-| Windows, MSVC | Configuration provided; **not built here** (no Windows SDK on the development machine). |
-| macOS 12+ (universal) | Presets and CI job (macos-14) provided; **not built or run here**. |
-| Linux x64 | Presets, CI job (ubuntu-24.04) and AppImage script provided; **not built or run here**. |
+| Windows 11 x64, MSYS2 UCRT64 GCC 16 + Qt 6.11.2, Direct3D 11 | **Built, tested and run by the author.** All tests pass; UI verified with the capture tour. The packaged ZIP was extracted and its capture tour run with a `PATH` holding only `C:\Windows` (no MSYS2 or Qt): 16 screenshots, library database working. Also built, tested and packaged in CI. |
+| Windows, MSVC | Configuration provided; **not built yet** (no Windows SDK on the development machine). |
+| macOS 12+ (universal) | **Built, tested and packaged in CI** (macos-15, Qt 6.8). Not yet run interactively on a Mac. |
+| Linux x64 | **Built, tested and packaged in CI** (ubuntu-24.04, Qt 6.8; tarball and AppImage). Not yet run interactively on a Linux desktop. |
 
 CI ([.github/workflows/build.yml](.github/workflows/build.yml)) builds, tests and packages on all
-three platforms. Its results are the first real check of macOS and Linux.
+three platforms for every push, and publishes a release when a `v*` tag is pushed. CI runners
+have no GPU, so there the page-curl rendering test falls back to the software scene graph and
+skips its curl checks; it runs in full on Windows with Direct3D 11.
 
 ## Known limitations
 
@@ -282,8 +285,8 @@ three platforms. Its results are the first real check of macOS and Linux.
   that is not composited on screen, such as one launched from a background session, colour
   transitions can freeze mid-way, so `--capture` uses the basic render loop. This was not
   observed in normal interactive use, but it was only tested on one machine.
-- macOS and Linux builds have not been run by the author (see above). Packages are not code
-  signed or notarized.
+- macOS and Linux builds pass CI but have not been run interactively yet (see above).
+  Packages are not code signed or notarized.
 - On macOS, packaging needs a source path without spaces: Qt's deploy script passes the
   `-qmldir` option unquoted. (Windows works around this with its own deploy script.)
 
@@ -307,7 +310,7 @@ singleton. The application (`app/`) wires the services and exposes them to QML a
 
 ## Roadmap
 
-1. Verify macOS and Linux builds through CI, then fix platform-specific issues.
+1. Run the macOS and Linux builds on real desktops and fix platform-specific issues.
 2. Code signing: Authenticode, Apple notarization.
 3. Selections that span pages; annotation highlights saved per book.
 4. Optional OCR for scanned books.

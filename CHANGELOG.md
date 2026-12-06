@@ -6,19 +6,9 @@ All notable changes to FlipX are recorded here. The format follows
 
 ## [Unreleased]
 
-### Added
-- Repository documentation: contributing guide, security policy, code of conduct, issue and
-  pull request templates, screenshots in the README.
-- CI publishes a GitHub release with the Windows, macOS and Linux packages when a `v*` tag
-  is pushed.
-
-### Fixed
-- `packaging/linux/build-appimage.sh` is now executable, so the Linux CI packaging step can
-  run it.
-
 ## [1.0.0] - 2026-12-06
 
-First public version.
+First public release.
 
 ### Added
 - PDF reading with single-page, two-page spread (with cover handling) and continuous layouts.
@@ -30,7 +20,9 @@ First public version.
 - Light, sepia, dark and system themes; remappable shortcuts; optional page-turn sound.
 - PDFium pinned to `chromium/8193`, built without V8 and XFA, downloaded and verified at
   configure time.
-- Packaging for Windows (ZIP, Inno Setup), macOS (DMG) and Linux (TGZ, AppImage).
+- Packages for Windows (portable ZIP), macOS (universal DMG) and Linux (tarball and AppImage),
+  built, tested and published by CI.
+- Contributor documentation, issue and pull request templates, and README screenshots.
 
 [Unreleased]: https://github.com/twishamp2024/FlipX/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/twishamp2024/FlipX/releases/tag/v1.0.0
