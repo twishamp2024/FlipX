@@ -25,6 +25,24 @@ fetch "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/$L
 rm -rf "$APPDIR"
 DESTDIR="$APPDIR" cmake --install "$BUILD_DIR" --prefix /usr
 
+# FlipX only uses the SQLite driver. linuxdeploy-plugin-qt bundles every SQL
+# driver in the Qt installation and fails on those whose client libraries are
+# not installed (Mimer, ODBC, PostgreSQL, MySQL). Drop them from the AppDir and
+# hide them in the Qt installation while linuxdeploy runs; they are put back
+# when this script exits.
+find "$APPDIR/usr/plugins/sqldrivers" -name 'libqsql*.so' ! -name 'libqsqlite.so' -delete 2>/dev/null || true
+QMAKE_BIN="${QMAKE:-$(command -v qmake6 || command -v qmake || true)}"
+if [ -n "$QMAKE_BIN" ]; then
+  QT_SQLDRIVERS="$("$QMAKE_BIN" -query QT_INSTALL_PLUGINS)/sqldrivers"
+  HIDDEN="$BUILD_DIR/appimage-hidden-sqldrivers"
+  if [ -d "$QT_SQLDRIVERS" ] && [ -w "$QT_SQLDRIVERS" ]; then
+    mkdir -p "$HIDDEN"
+    restore_sqldrivers() { mv -f "$HIDDEN"/*.so "$QT_SQLDRIVERS"/ 2>/dev/null || true; }
+    trap restore_sqldrivers EXIT
+    find "$QT_SQLDRIVERS" -maxdepth 1 -name 'libqsql*.so' ! -name 'libqsqlite.so' -exec mv -f {} "$HIDDEN"/ \;
+  fi
+fi
+
 # QML imports are already deployed into $APPDIR/usr/qml by `cmake --install`
 # (qt_generate_deploy_qml_app_script). QML_SOURCES_PATHS is deliberately not
 # set: the plugin's import scanner would fail on FlipX.Backend, a module the
