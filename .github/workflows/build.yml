@@ -115,6 +115,10 @@ jobs:
       - name: Package (tarball + AppImage)
         run: |
           cmake --build build/linux-release --target package
+          # FlipX only uses SQLite. linuxdeploy-plugin-qt bundles every SQL driver
+          # it finds and fails on those whose client libraries are not installed
+          # (Mimer, ODBC, PostgreSQL, MySQL), so remove them from this runner's Qt.
+          find "$QT_ROOT_DIR/plugins/sqldrivers" -name 'libqsql*.so' ! -name 'libqsqlite.so' -delete
           packaging/linux/build-appimage.sh build/linux-release
       - uses: actions/upload-artifact@v4
         with:
