@@ -25,7 +25,10 @@ fetch "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/$L
 rm -rf "$APPDIR"
 DESTDIR="$APPDIR" cmake --install "$BUILD_DIR" --prefix /usr
 
-export QML_SOURCES_PATHS="$SOURCE_DIR/qml"
+# QML imports are already deployed into $APPDIR/usr/qml by `cmake --install`
+# (qt_generate_deploy_qml_app_script). QML_SOURCES_PATHS is deliberately not
+# set: the plugin's import scanner would fail on FlipX.Backend, a module the
+# application registers from C++ at runtime and which has no qmldir.
 export EXTRA_QT_MODULES="svg"
 export LD_LIBRARY_PATH="$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export APPIMAGE_EXTRACT_AND_RUN=1
