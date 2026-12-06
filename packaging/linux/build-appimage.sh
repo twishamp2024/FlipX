@@ -11,6 +11,7 @@ BUILD_DIR="$(cd "${1:?usage: build-appimage.sh <build-dir>}" && pwd)"
 APPDIR="$BUILD_DIR/AppDir"
 TOOLS="$BUILD_DIR/appimage-tools"
 LINUXDEPLOY_VERSION="1-alpha-20250213-2"
+LINUXDEPLOY_QT_VERSION="1-alpha-20250213-1" # the Qt plugin is tagged separately
 mkdir -p "$TOOLS"
 
 fetch() { # url dest
@@ -18,7 +19,7 @@ fetch() { # url dest
 }
 fetch "https://github.com/linuxdeploy/linuxdeploy/releases/download/$LINUXDEPLOY_VERSION/linuxdeploy-x86_64.AppImage" \
       "$TOOLS/linuxdeploy-x86_64.AppImage"
-fetch "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/$LINUXDEPLOY_VERSION/linuxdeploy-plugin-qt-x86_64.AppImage" \
+fetch "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/$LINUXDEPLOY_QT_VERSION/linuxdeploy-plugin-qt-x86_64.AppImage" \
       "$TOOLS/linuxdeploy-plugin-qt-x86_64.AppImage"
 
 rm -rf "$APPDIR"
