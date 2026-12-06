@@ -90,9 +90,14 @@ TEST(PlatformServices, Versions)
 TEST(PlatformServices, UrlHelpers)
 {
     PlatformServices services;
-    const QUrl url = services.localFileToUrl(QStringLiteral("C:/Books/My Book.pdf"));
+#ifdef Q_OS_WIN
+    const QString path = QStringLiteral("C:/Books/My Book.pdf");
+#else
+    const QString path = QStringLiteral("/home/reader/Books/My Book.pdf");
+#endif
+    const QUrl url = services.localFileToUrl(path);
     EXPECT_TRUE(url.isLocalFile());
-    EXPECT_EQ(services.urlToLocalFile(url), QStringLiteral("C:/Books/My Book.pdf"));
+    EXPECT_EQ(services.urlToLocalFile(url), path);
     EXPECT_TRUE(services.urlToLocalFile(QUrl(QStringLiteral("https://example.com/a.pdf"))).isEmpty());
     EXPECT_TRUE(services.localFileToUrl(QString()).isEmpty());
 }

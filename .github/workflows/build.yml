@@ -56,7 +56,7 @@ jobs:
           path: build/windows-mingw-release/FlipX-*.zip
 
   macos:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: jurplel/install-qt-action@v4
@@ -94,15 +94,18 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libgtest-dev libgl1-mesa-dev libxkbcommon-x11-0 \
-            libxcb-cursor0 libegl1 libfuse2 libpulse-mainloop-glib0
+            libxcb-cursor0 libegl1 libfuse2 libpulse-mainloop-glib0 \n            xvfb libgl1-mesa-dri libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinerama0 libxcb-xkb1
       - name: Configure
         run: cmake --preset linux-release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
       - name: Build
         run: cmake --build --preset linux-release
       - name: Test
+        # A virtual X server with Mesa (llvmpipe) gives Qt Quick a real OpenGL
+        # context, so the page-curl GPU test runs instead of skipping.
         env:
-          QT_QPA_PLATFORM: offscreen
-        run: ctest --preset linux-release
+          QT_QPA_PLATFORM: xcb
+          QSG_INFO: "1"
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" ctest --preset linux-release
       - name: Package (tarball + AppImage)
         run: |
           cmake --build build/linux-release --target package
