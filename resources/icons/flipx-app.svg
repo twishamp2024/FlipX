@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- FlipX application icon: an open book on a copper tile, the lower-right
+       corner of the right page curling over. Designed on a 1024 grid; the
+       simplified flipx-app-small.svg is used for 16-32 px renditions. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#CE8756"/>
+      <stop offset="0.55" stop-color="#B46A3C"/>
+      <stop offset="1" stop-color="#94512B"/>
+    </linearGradient>
+    <linearGradient id="tileGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="leftPage" x1="208" y1="0" x2="512" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FCF8F0"/>
+      <stop offset="0.78" stop-color="#F6EEDF"/>
+      <stop offset="1" stop-color="#E4D3B5"/>
+    </linearGradient>
+    <linearGradient id="rightPage" x1="512" y1="0" x2="816" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E4D3B5"/>
+      <stop offset="0.22" stop-color="#F6EEDF"/>
+      <stop offset="1" stop-color="#FDFAF3"/>
+    </linearGradient>
+    <linearGradient id="flap" x1="790" y1="640" x2="668" y2="590" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7EEDD"/>
+      <stop offset="0.6" stop-color="#E8D6B6"/>
+      <stop offset="1" stop-color="#CFB287"/>
+    </linearGradient>
+    <linearGradient id="under" x1="0" y1="560" x2="0" y2="740" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E9DABF"/>
+      <stop offset="1" stop-color="#D9C29C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- tile -->
+  <rect x="48" y="48" width="928" height="928" rx="208" fill="url(#tile)"/>
+  <rect x="48" y="48" width="928" height="928" rx="208" fill="url(#tileGloss)"/>
+  <rect x="52" y="52" width="920" height="920" rx="204" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="8"/>
+
+  <!-- soft contact shadow under the book -->
+  <path d="M512 812C404 772 286 764 170 778L170 340C286 328 404 336 512 368C620 336 738 328 854 340L854 778C738 764 620 772 512 812Z" fill="#4A230E" fill-opacity="0.22"/>
+
+  <!-- cover -->
+  <path d="M512 790C412 750 300 742 184 754L184 318C300 306 412 314 512 350C612 314 724 306 840 318L840 754C724 742 612 750 512 790Z" fill="#6A3519"/>
+
+  <!-- page block (edges of the pages below the open spread) -->
+  <path d="M512 770C424 734 318 726 198 736L198 300C318 288 424 296 512 334Z" fill="#E2CFAD"/>
+  <path d="M512 770C600 734 706 726 826 736L826 300C706 288 600 296 512 334Z" fill="url(#under)"/>
+
+  <!-- left page -->
+  <path d="M512 748C430 712 318 702 208 716L208 286C318 272 430 282 512 318Z" fill="url(#leftPage)"/>
+
+  <!-- right page with the lower-right corner folded away -->
+  <path d="M512 318C594 282 706 272 816 286L816 560C780 640 740 680 690 704C650 706 580 718 512 748Z" fill="url(#rightPage)"/>
+
+  <!-- text lines -->
+  <g stroke="#D6C29F" stroke-width="16" stroke-linecap="round" fill="none">
+    <path d="M268 388C330 380 396 384 456 400"/>
+    <path d="M268 448C330 440 396 444 456 460"/>
+    <path d="M268 508C330 500 396 504 456 520"/>
+    <path d="M268 568C330 560 396 564 456 580"/>
+    <path d="M268 628C318 621 360 623 400 630"/>
+    <path d="M568 400C628 384 694 380 756 388"/>
+    <path d="M568 460C628 444 694 440 756 448"/>
+    <path d="M568 520C628 504 694 500 756 508"/>
+    <path d="M568 580C600 571 626 566 648 564"/>
+  </g>
+
+  <!-- spine -->
+  <path d="M512 318L512 748" stroke="#BFA27A" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- shadow cast by the curling corner -->
+  <path d="M816 560C782 574 712 572 668 596C668 644 676 684 690 704C740 680 780 640 816 560Z" fill="#5A3317" fill-opacity="0.16" transform="translate(-14 10)"/>
+
+  <!-- curling corner (back of the page) -->
+  <path d="M816 560C786 570 704 566 661 581C662 628 674 676 690 704C740 680 780 640 816 560Z" fill="url(#flap)"/>
+  <path d="M816 560C780 640 740 680 690 704" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round"/>
+</svg>

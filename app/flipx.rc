@@ -1,0 +1,48 @@
+// Windows resources for FlipX.exe: application icon and version information.
+//
+// flipx.ico is generated at build time by flipx_icongen into
+// <build>/generated/icons/, and flipx_version.h is configured from
+// flipx_version.h.in; both directories are on the resource include path
+// (see app/CMakeLists.txt). Works with windres (MinGW) and rc.exe (MSVC).
+
+#include <winver.h>
+#include "flipx_version.h"
+
+// The first icon resource is the one Explorer shows for the executable;
+// Qt also picks IDI_ICON1 up as the default window icon.
+IDI_ICON1 ICON "flipx.ico"
+
+#ifdef _DEBUG
+#define FLIPX_FILEFLAGS VS_FF_DEBUG
+#else
+#define FLIPX_FILEFLAGS 0x0L
+#endif
+
+VS_VERSION_INFO VERSIONINFO
+    FILEVERSION     FLIPX_VERSION_MAJOR, FLIPX_VERSION_MINOR, FLIPX_VERSION_PATCH, 0
+    PRODUCTVERSION  FLIPX_VERSION_MAJOR, FLIPX_VERSION_MINOR, FLIPX_VERSION_PATCH, 0
+    FILEFLAGSMASK   0x3fL
+    FILEFLAGS       FLIPX_FILEFLAGS
+    FILEOS          VOS_NT_WINDOWS32
+    FILETYPE        VFT_APP
+    FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      "FlipX"
+            VALUE "FileDescription",  FLIPX_FILE_DESCRIPTION
+            VALUE "FileVersion",      FLIPX_VERSION_STRING
+            VALUE "InternalName",     "FlipX"
+            VALUE "LegalCopyright",   "Copyright (c) FlipX contributors"
+            VALUE "OriginalFilename", "FlipX.exe"
+            VALUE "ProductName",      "FlipX"
+            VALUE "ProductVersion",   FLIPX_VERSION_STRING
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

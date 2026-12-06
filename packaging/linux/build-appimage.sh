@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Builds FlipX-<version>-x86_64.AppImage from a configured+built release tree.
+#   packaging/linux/build-appimage.sh build/linux-release
+# Uses linuxdeploy + its Qt plugin (downloaded to the build dir on first use,
+# pinned by version). Requires FUSE or APPIMAGE_EXTRACT_AND_RUN=1.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SOURCE_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+BUILD_DIR="$(cd "${1:?usage: build-appimage.sh <build-dir>}" && pwd)"
+APPDIR="$BUILD_DIR/AppDir"
+TOOLS="$BUILD_DIR/appimage-tools"
+LINUXDEPLOY_VERSION="1-alpha-20250213-2"
+mkdir -p "$TOOLS"
+
+fetch() { # url dest
+  [ -x "$2" ] || { curl -fL --retry 3 -o "$2" "$1"; chmod +x "$2"; }
+}
+fetch "https://github.com/linuxdeploy/linuxdeploy/releases/download/$LINUXDEPLOY_VERSION/linuxdeploy-x86_64.AppImage" \
+      "$TOOLS/linuxdeploy-x86_64.AppImage"
+fetch "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/$LINUXDEPLOY_VERSION/linuxdeploy-plugin-qt-x86_64.AppImage" \
+      "$TOOLS/linuxdeploy-plugin-qt-x86_64.AppImage"
+
+rm -rf "$APPDIR"
+DESTDIR="$APPDIR" cmake --install "$BUILD_DIR" --prefix /usr
+
+export QML_SOURCES_PATHS="$SOURCE_DIR/qml"
+export EXTRA_QT_MODULES="svg"
+export LD_LIBRARY_PATH="$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export APPIMAGE_EXTRACT_AND_RUN=1
+VERSION="$(awk '/^ *VERSION [0-9.]+$/ { print $2; exit }' "$SOURCE_DIR/CMakeLists.txt")"
+export VERSION="${VERSION:-1.0.0}"
+
+cd "$BUILD_DIR"
+PATH="$TOOLS:$PATH" "$TOOLS/linuxdeploy-x86_64.AppImage" \
+  --appdir "$APPDIR" \
+  --desktop-file "$APPDIR/usr/share/applications/io.github.flipx.FlipX.desktop" \
+  --icon-file "$APPDIR/usr/share/icons/hicolor/256x256/apps/io.github.flipx.FlipX.png" \
+  --plugin qt \
+  --output appimage
+for f in FlipX*.AppImage; do
+  [ "$f" = "FlipX-$VERSION-x86_64.AppImage" ] || mv -f "$f" "FlipX-$VERSION-x86_64.AppImage"
+done
+echo "AppImage written to $BUILD_DIR/FlipX-$VERSION-x86_64.AppImage"

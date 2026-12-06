@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=FlipX
+GenericName=PDF Book Reader
+Comment=Read PDF documents like a real book, with natural page-turning
+Exec=FlipX %f
+Icon=io.github.flipx.FlipX
+Terminal=false
+Categories=Office;Viewer;Literature;Qt;
+MimeType=application/pdf;
+Keywords=pdf;book;reader;ebook;page;
+StartupWMClass=FlipX

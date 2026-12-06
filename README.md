@@ -1,0 +1,263 @@
+# FlipX
+
+FlipX is an offline desktop PDF reader that presents documents as books. Pages turn with a
+GPU page-curl animation, and a library keeps your place in every book. It is written in C++20
+with Qt 6 Quick and renders PDFs with a pinned build of PDFium.
+
+| Library | Reading | Turning a page |
+|---|---|---|
+| Grid or list shelf, "Continue reading", search, sort, drag-and-drop import | Single, double (with cover handling) and continuous layouts, zoom, rotation, thumbnails, table of contents, bookmarks, search, text selection | Cylinder-curl mesh with lighting, backside shading, fold and flap shadows; drag from a corner or an edge, click, or use the keyboard |
+
+## Features
+
+**Reading**
+- Single-page, two-page spread and continuous layouts.
+- Cover handling: auto, cover alone, or no cover.
+- Fit page, fit width, actual size and free zoom. Ctrl+wheel zooms around the point under the cursor.
+- Rotation in quarter turns, saved per book.
+- Table of contents (PDF outline) and page thumbnails.
+- Bookmarks with titles; they can be renamed and removed.
+- Full-text search: match case, whole word, highlighted results, next/previous result.
+- Text selection and copy.
+- Internal links. External links open only after a confirmation dialog that shows the real
+  target, and only for `http`, `https` and `mailto`.
+- Reading history (back/forward) and per-book reading position, layout and zoom.
+
+**Page-curl animation**
+- The turning page is a deformed mesh, rendered by custom Qt RHI shaders on Direct3D, Metal,
+  Vulkan or OpenGL.
+- Shading: lighting from the cylinder normal, a highlight along the crest, a backside washed
+  with paper colour, and soft fold and flap shadows.
+- Drag-to-turn from corners or edges with a configurable turn threshold. A fast fling completes
+  the turn.
+- Rapid key presses queue turns (up to three) and speed them up.
+- Without GPU rendering (software backend, or the "instant" setting) pages change instantly.
+- See [docs/modules/animation.md](docs/modules/animation.md) for the geometry.
+
+**Library**
+- Import files or whole folders: drag and drop or the Import button.
+- Each book gets a cover image, title and author, and progress.
+- Missing files are detected and can be located again.
+- Recently read books appear under "Continue reading".
+
+**Settings**
+- Appearance: light, sepia, dark or system theme; accent colour; reading background; density.
+- Reading: default layout and zoom, page spacing, shadows, cover mode, full-screen behaviour.
+- Animation: on/off, speed, quality, drag and corner interaction, threshold.
+- Audio: optional page-turn sound and volume.
+- Performance: cache size, render threads, background pre-rendering, software rendering.
+- Shortcuts: every shortcut can be remapped.
+
+**Security.** PDFs are treated as untrusted input:
+- The PDFium build has no V8 or XFA, and FlipX creates no form-fill environment, so PDF
+  JavaScript can never run.
+- Launch and remote-GoTo actions are ignored.
+- Render sizes are capped (8192 px per edge, 40 MP).
+- Parsing runs behind a single PDFium lock with per-document cancellation.
+
+## Keyboard shortcuts (defaults)
+
+| Action | Keys |
+|---|---|
+| Open a PDF | Ctrl+O |
+| Search | Ctrl+F |
+| Toggle bookmark | Ctrl+B |
+| Zoom in / out | Ctrl++ (also Ctrl+=) / Ctrl+- |
+| Previous / next page | Left, PgUp, Backspace / Right, PgDown, Space |
+| First / last page | Home / End |
+| Full screen | F11 |
+| Close panel, leave full screen | Esc |
+| Single / double page | Ctrl+L |
+| Thumbnails / contents | Ctrl+T / Ctrl+Shift+O |
+
+## Building
+
+### Requirements
+
+| | Version | Notes |
+|---|---|---|
+| C++ compiler | C++20 | GCC 12+, Clang 15+, MSVC 2022 |
+| Qt | 6.5 or newer (developed with 6.11.2) | Modules: Core, Gui, Qml, Quick, QuickControls2, Widgets, Multimedia, Sql (SQLite), Concurrent, Svg, ShaderTools |
+| CMake | 3.24+ | |
+| Ninja | any recent | used by the presets |
+| GoogleTest | 1.12+ | tests only (`-DFLIPX_BUILD_TESTS=OFF` to skip) |
+| PDFium | chromium/8193 | **downloaded automatically** at configure time (see below) |
+
+**PDFium** comes from the [bblanchon/pdfium-binaries](https://github.com/bblanchon/pdfium-binaries)
+prebuilts. The release tag and the SHA-256 of each platform archive are pinned in
+[third_party/pdfium/pdfium.lock.cmake](third_party/pdfium/pdfium.lock.cmake). Configure
+downloads and verifies the archive for your platform into `third_party/pdfium/<platform>/`, and a
+digest mismatch fails the configure. To use a local copy (offline builds), pass
+`-DFLIPX_PDFIUM_ROOT=<dir containing include/ and lib/>`. PDFium is never taken from the system.
+
+### Windows (MSYS2 UCRT64, the verified toolchain)
+
+```powershell
+# in an MSYS2 UCRT64 shell, once:
+pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,gtest,qt6-base,qt6-declarative,qt6-multimedia,qt6-shadertools,qt6-svg,qt6-tools}
+```
+
+```powershell
+cmake --preset windows-mingw-release
+```
+
+```powershell
+cmake --build --preset windows-mingw-release
+```
+
+```powershell
+ctest --preset windows-mingw-release
+```
+
+If the MSYS2 `bin` directory is not on `PATH`, add a git-ignored `CMakeUserPresets.json`:
+
+```json
+{
+  "version": 6,
+  "configurePresets": [{
+    "name": "local-mingw-release", "inherits": "windows-mingw-release",
+    "environment": { "PATH": "C:/msys64/ucrt64/bin;$penv{PATH}" }
+  }],
+  "buildPresets": [{ "name": "local-mingw-release", "configurePreset": "local-mingw-release" }]
+}
+```
+
+MSVC: `cmake --preset windows-msvc-release -DCMAKE_PREFIX_PATH=<Qt>/msvc2022_64`, run from a
+Developer prompt. It needs the Windows SDK.
+
+### macOS
+
+```powershell
+cmake --preset macos-release -DCMAKE_PREFIX_PATH=$HOME/Qt/6.8.3/macos
+```
+
+```powershell
+cmake --build --preset macos-release
+```
+
+This builds a universal binary (arm64 + x86_64), deployment target macOS 12.
+
+### Linux
+
+```powershell
+cmake --preset linux-release -DCMAKE_PREFIX_PATH=$HOME/Qt/6.8.3/gcc_64
+```
+
+```powershell
+cmake --build --preset linux-release
+```
+
+## Running
+
+```powershell
+build/windows-mingw-release/FlipX.exe [file.pdf]
+```
+
+| Option | Effect |
+|---|---|
+| `--data-dir <dir>` | keep the library, settings, caches and logs in `<dir>` (portable use, testing) |
+| `--software` | software renderer: no GPU, pages change instantly |
+| `--reset-settings` | restore all preferences and shortcuts |
+| `--capture <dir> [file.pdf]` | developer verification: scripted UI tour that saves screenshots (library, reader, curl frames at 15/35/50/70/90 %, backward turn, single page, continuous, dark, sepia, settings, shelf) and a report, then quits |
+
+A sample book for trying the reader can be generated with the bundled tool. It needs no
+binary files in the repository:
+
+```powershell
+build/windows-mingw-release/flipx_samplebook.exe sample.pdf
+```
+
+## Tests
+
+`ctest` runs 166 tests: 168 registered, 2 disabled.
+
+| Area | What is covered |
+|---|---|
+| PDF | Open, metadata, password handling (RC4 fixtures), outline, links, text, search, rotation, corrupt and truncated files, renderer concurrency and cancellation |
+| Storage | Schema migrations v0→v2 with rollback, repositories, settings |
+| Animation | Curl geometry (constraint, deformation, mesh order, axis splitting, shadows), controller state machine (drag, fling, cancel, queueing, reversal), texture cache, gestures, and a GPU render test of the page-curl item |
+| Reader | Layouts and spreads, navigation and history, zoom, controller integration |
+| Library | Import, de-duplication by content fingerprint, recent books, metadata |
+| Audio and platform | Sound synthesis, URL safety, file-open events |
+
+The two disabled tests are timing benchmarks (`PdfDocumentTest.OpenLargeDocumentTiming` and
+`OpenHeavyContentTiming`). They depend on machine speed, so they are not used as pass/fail
+gates. Run them with `--gtest_also_run_disabled_tests`.
+
+Test PDFs are generated in code by `tests/common/PdfFixtureBuilder`, so the repository holds no
+binary fixtures.
+
+## Packaging
+
+```powershell
+cmake --install build/windows-mingw-release --prefix dist/FlipX
+```
+
+```powershell
+cd build/windows-mingw-release; cpack
+```
+
+| Platform | Output | Notes |
+|---|---|---|
+| Windows | ZIP; Inno Setup installer if `iscc` is found | Qt deployed with windeployqt; the MinGW runtime DLLs (including those of Qt plugins) are resolved and copied; PDFium DLL included; `.pdf` "Open with" registration in the installer. ZIP: about 57 MB, 146 MB unpacked. The installer was not built here (Inno Setup is not installed). |
+| macOS | DMG (DragNDrop) | `macdeployqt` app bundle; not signed or notarized |
+| Linux | TGZ; AppImage via `packaging/linux/build-appimage.sh` (linuxdeploy) | `.desktop` and AppStream metadata included |
+
+## Platform status
+
+| Platform | Status |
+|---|---|
+| Windows 11 x64, MSYS2 UCRT64 GCC 16 + Qt 6.11.2, Direct3D 11 | **Built and tested here.** All tests pass; UI verified with the capture tour. The packaged ZIP was extracted and its capture tour run with a `PATH` holding only `C:\Windows` (no MSYS2 or Qt): 16 screenshots, library database working. |
+| Windows, MSVC | Configuration provided; **not built here** (no Windows SDK on the development machine). |
+| macOS 12+ (universal) | Presets and CI job (macos-14) provided; **not built or run here**. |
+| Linux x64 | Presets, CI job (ubuntu-24.04) and AppImage script provided; **not built or run here**. |
+
+CI ([.github/workflows/build.yml](.github/workflows/build.yml)) builds, tests and packages on all
+three platforms. Its results are the first real check of macOS and Linux.
+
+## Known limitations
+
+- **PDF forms** are displayed but cannot be filled in. Annotations cannot be created or edited.
+  Neither is planned for 1.0.
+- **Text selection** works per page; a selection cannot span two pages.
+- **Scanned PDFs** without a text layer cannot be searched or selected (no OCR).
+- **Page-curl rendering** needs a GPU RHI backend. With the software backend
+  (`--software`, or when no GPU driver is available) pages change instantly.
+- The threaded Qt Quick render loop paces QML animations by the display's vsync. For a window
+  that is not composited on screen, such as one launched from a background session, colour
+  transitions can freeze mid-way, so `--capture` uses the basic render loop. This was not
+  observed in normal interactive use, but it was only tested on one machine.
+- macOS and Linux builds have not been run by the author (see above). Packages are not code
+  signed or notarized.
+- On macOS, packaging needs a source path without spaces: Qt's deploy script passes the
+  `-qmldir` option unquoted. (Windows works around this with its own deploy script.)
+- The bundled `LICENSE` is MIT as a placeholder. Choose the project licence before publishing.
+  Third-party licences are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+## Architecture
+
+Static libraries under `src/`, each with a design note in `docs/modules/`:
+
+| Module | Contents |
+|---|---|
+| `core` | Result/Error, AppPaths, logging, AppSettings |
+| `pdf` | `IPdfDocument` and the PDFium implementation, renderer thread pool, search, outline, text |
+| `storage` | SQLite DatabaseManager with versioned migrations, repositories |
+| `animation` | PageCurlEngine (geometry), AnimationController (state machine), GestureController, PageTextureCache, PageCurlItem (scene graph and shaders) |
+| `reader` | ReaderController, NavigationController, ReadingLayout, ZoomController, PageManager, image provider, models |
+| `library` | LibraryManager, RecentBooksManager, ImportController, BookMetadata |
+| `platform`, `audio` | OS integration (theme, file-open events, URL safety), page-turn sound |
+
+The QML UI (`qml/`) is a static QML module (`FlipX`) with screens, components and a theme
+singleton. The application (`app/`) wires the services and exposes them to QML as
+`FlipX.Backend` singletons.
+
+## Roadmap
+
+1. Verify macOS and Linux builds through CI, then fix platform-specific issues.
+2. Code signing: Authenticode, Apple notarization.
+3. Selections that span pages; annotation highlights saved per book.
+4. Optional OCR for scanned books.
+5. Reading statistics; collections and tags in the library.
+6. Accessibility pass with screen readers on all three platforms.
+7. Right-to-left book support (spine on the right, mirrored turns).

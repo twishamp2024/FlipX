@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.flipx.FlipX</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>FlipX</name>
+  <summary>Read PDF documents like a real book</summary>
+  <description>
+    <p>FlipX is an offline desktop PDF reader that makes ordinary PDF documents feel like
+    physical books, with a smooth, GPU-rendered page-curl animation, single-page,
+    double-page and continuous layouts, a personal library, bookmarks, full-text search
+    and light, dark and sepia themes.</p>
+  </description>
+  <launchable type="desktop-id">io.github.flipx.FlipX.desktop</launchable>
+  <provides>
+    <mediatype>application/pdf</mediatype>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-05"/>
+  </releases>
+</component>

@@ -1,0 +1,87 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "FLIPX_BUILD_TESTS": "ON",
+        "FLIPX_FETCH_PDFIUM": "ON"
+      }
+    },
+    {
+      "name": "windows-mingw-debug",
+      "displayName": "Windows · MSYS2 UCRT64 (GCC) · Debug",
+      "description": "Run from an MSYS2 UCRT64 shell, or with <msys2>/ucrt64/bin first on PATH. Qt 6, CMake, Ninja and GTest come from pacman.",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "FLIPX_PDFIUM_PLATFORM": "win-x64" }
+    },
+    {
+      "name": "windows-mingw-release",
+      "displayName": "Windows · MSYS2 UCRT64 (GCC) · Release",
+      "inherits": "windows-mingw-debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "windows-msvc-release",
+      "displayName": "Windows · MSVC 2022+ · Release",
+      "description": "Requires the Windows SDK and a Qt 6 MSVC kit; pass -DCMAKE_PREFIX_PATH=<Qt>/msvc2022_64 and run from a Developer prompt.",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "FLIPX_PDFIUM_PLATFORM": "win-x64" }
+    },
+    {
+      "name": "macos-release",
+      "displayName": "macOS · Clang · Release (universal)",
+      "description": "Pass -DCMAKE_PREFIX_PATH=<Qt>/macos. Builds arm64 + x86_64 against the universal PDFium.",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_OSX_ARCHITECTURES": "arm64;x86_64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "12.0",
+        "FLIPX_PDFIUM_PLATFORM": "mac-univ"
+      }
+    },
+    {
+      "name": "macos-debug",
+      "displayName": "macOS · Clang · Debug (host arch)",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" },
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "FLIPX_PDFIUM_PLATFORM": "mac-univ" }
+    },
+    {
+      "name": "linux-release",
+      "displayName": "Linux · GCC/Clang · Release",
+      "description": "Qt 6.5+ from the distribution or the Qt installer (-DCMAKE_PREFIX_PATH=<Qt>/gcc_64).",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "linux-debug",
+      "displayName": "Linux · GCC/Clang · Debug",
+      "inherits": "linux-release",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows-mingw-debug", "configurePreset": "windows-mingw-debug" },
+    { "name": "windows-mingw-release", "configurePreset": "windows-mingw-release" },
+    { "name": "windows-msvc-release", "configurePreset": "windows-msvc-release" },
+    { "name": "macos-release", "configurePreset": "macos-release" },
+    { "name": "macos-debug", "configurePreset": "macos-debug" },
+    { "name": "linux-release", "configurePreset": "linux-release" },
+    { "name": "linux-debug", "configurePreset": "linux-debug" }
+  ],
+  "testPresets": [
+    { "name": "windows-mingw-debug", "configurePreset": "windows-mingw-debug", "output": { "outputOnFailure": true } },
+    { "name": "windows-mingw-release", "configurePreset": "windows-mingw-release", "output": { "outputOnFailure": true } },
+    { "name": "macos-release", "configurePreset": "macos-release", "output": { "outputOnFailure": true } },
+    { "name": "linux-release", "configurePreset": "linux-release", "output": { "outputOnFailure": true } }
+  ]
+}

@@ -1,0 +1,107 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Builds, tests and packages FlipX on all three desktop platforms.
+# Tests run headless (QT_QPA_PLATFORM=offscreen); the PageCurlItem GPU test
+# skips itself when no hardware graphics API is available.
+jobs:
+  windows-mingw:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-gtest
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-declarative
+            mingw-w64-ucrt-x86_64-qt6-multimedia
+            mingw-w64-ucrt-x86_64-qt6-shadertools
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-qt6-tools
+      - name: Configure
+        run: cmake --preset windows-mingw-release
+      - name: Build
+        run: cmake --build --preset windows-mingw-release
+      - name: Test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --preset windows-mingw-release
+      - name: Package (portable ZIP)
+        run: cmake --build build/windows-mingw-release --target package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlipX-windows-x64
+          path: build/windows-mingw-release/FlipX-*.zip
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          modules: 'qtmultimedia qtshadertools'
+          cache: true
+      - name: Tools
+        run: brew install ninja googletest
+      - name: Configure
+        run: cmake --preset macos-release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+      - name: Build
+        run: cmake --build --preset macos-release
+      - name: Test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --preset macos-release
+      - name: Package (DMG)
+        run: cmake --build build/macos-release --target package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlipX-macos-universal
+          path: build/macos-release/FlipX-*.dmg
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          modules: 'qtmultimedia qtshadertools'
+          cache: true
+      - name: Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtest-dev libgl1-mesa-dev libxkbcommon-x11-0 \
+            libxcb-cursor0 libegl1 libfuse2 libpulse-mainloop-glib0
+      - name: Configure
+        run: cmake --preset linux-release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+      - name: Build
+        run: cmake --build --preset linux-release
+      - name: Test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --preset linux-release
+      - name: Package (tarball + AppImage)
+        run: |
+          cmake --build build/linux-release --target package
+          packaging/linux/build-appimage.sh build/linux-release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlipX-linux-x86_64
+          path: |
+            build/linux-release/FlipX-*.tar.gz
+            build/linux-release/FlipX-*.AppImage

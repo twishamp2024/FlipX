@@ -1,0 +1,13 @@
+/build/
+/out/
+CMakeUserPresets.json
+*.user
+.vs/
+.vscode/
+.idea/
+.qtcreator/
+# Downloaded/extracted PDFium binaries (reproducible from pdfium.lock.cmake)
+/third_party/pdfium/*/
+!/third_party/pdfium/README.md
+/third_party/pdfium/_downloads/
+graphify-out/
