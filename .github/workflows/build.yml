@@ -50,7 +50,7 @@ jobs:
         run: ctest --preset windows-mingw-release
       - name: Package (portable ZIP)
         run: cmake --build build/windows-mingw-release --target package
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: FlipX-windows-x64
           path: build/windows-mingw-release/FlipX-*.zip
@@ -85,7 +85,7 @@ jobs:
         run: ctest --preset macos-release
       - name: Package (DMG)
         run: cmake --build build/macos-release --target package
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: FlipX-macos-universal
           path: build/macos-release/FlipX-*.dmg
@@ -116,7 +116,7 @@ jobs:
         run: |
           cmake --build build/linux-release --target package
           packaging/linux/build-appimage.sh build/linux-release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: FlipX-linux-x86_64
           path: |
