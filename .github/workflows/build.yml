@@ -3,8 +3,16 @@ name: build
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Builds, tests and packages FlipX on all three desktop platforms.
 # Tests run headless (QT_QPA_PLATFORM=offscreen); the PageCurlItem GPU test
@@ -105,3 +113,20 @@ jobs:
           path: |
             build/linux-release/FlipX-*.tar.gz
             build/linux-release/FlipX-*.AppImage
+
+  # Publishes a GitHub release with all three packages when a v* tag is pushed.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows-mingw, macos, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

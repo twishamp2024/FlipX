@@ -1,12 +1,53 @@
-# FlipX
+<h1 align="center">FlipX</h1>
 
-FlipX is an offline desktop PDF reader that presents documents as books. Pages turn with a
-GPU page-curl animation, and a library keeps your place in every book. It is written in C++20
-with Qt 6 Quick and renders PDFs with a pinned build of PDFium.
+<p align="center">
+  <strong>An offline desktop PDF reader that turns pages like a real book.</strong><br>
+  C++20 · Qt 6 Quick · PDFium · GPU page-curl shaders
+</p>
+
+<p align="center">
+  <a href="https://github.com/twishamp2024/FlipX/actions/workflows/build.yml"><img alt="Build" src="https://github.com/twishamp2024/FlipX/actions/workflows/build.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C.svg?logo=cplusplus">
+  <img alt="Qt 6" src="https://img.shields.io/badge/Qt-6.5%2B-41CD52.svg?logo=qt">
+  <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg">
+</p>
+
+<p align="center">
+  <img src="docs/images/page-turn.gif" alt="A page curling over in FlipX's two-page spread" width="720">
+</p>
+
+FlipX presents PDF documents as books. Pages turn with a GPU page-curl animation, and a
+library keeps your place in every book. It is written in C++20 with Qt 6 Quick and renders
+PDFs with a pinned build of PDFium.
 
 | Library | Reading | Turning a page |
 |---|---|---|
 | Grid or list shelf, "Continue reading", search, sort, drag-and-drop import | Single, double (with cover handling) and continuous layouts, zoom, rotation, thumbnails, table of contents, bookmarks, search, text selection | Cylinder-curl mesh with lighting, backside shading, fold and flap shadows; drag from a corner or an edge, click, or use the keyboard |
+
+## Contents
+
+- [Screenshots](#screenshots)
+- [Features](#features)
+- [Keyboard shortcuts](#keyboard-shortcuts-defaults)
+- [Building](#building) · [Running](#running) · [Tests](#tests) · [Packaging](#packaging)
+- [Platform status](#platform-status) · [Known limitations](#known-limitations)
+- [Architecture](#architecture) · [Roadmap](#roadmap)
+- [Contributing](#contributing) · [License](#license)
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Library with a "Continue reading" card and the book shelf](docs/images/library.png) | ![Two-page spread mid-turn](docs/images/hero.png) |
+| **Library** — shelf, progress, "Continue reading" | **Page curl** — lighting, backside shading, fold shadow |
+| ![Dark theme](docs/images/theme-dark.png) | ![Sepia theme](docs/images/theme-sepia.png) |
+| **Dark theme** | **Sepia theme** |
+| ![Continuous scrolling layout](docs/images/reader-continuous.png) | ![Settings screen](docs/images/settings.png) |
+| **Continuous layout** | **Settings** |
+
+The screenshots come from FlipX's own `--capture` tour run on the bundled sample book
+(see [Running](#running)).
 
 ## Features
 
@@ -92,20 +133,20 @@ digest mismatch fails the configure. To use a local copy (offline builds), pass
 
 ### Windows (MSYS2 UCRT64, the verified toolchain)
 
-```powershell
+```bash
 # in an MSYS2 UCRT64 shell, once:
 pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,gtest,qt6-base,qt6-declarative,qt6-multimedia,qt6-shadertools,qt6-svg,qt6-tools}
 ```
 
-```powershell
+```sh
 cmake --preset windows-mingw-release
 ```
 
-```powershell
+```sh
 cmake --build --preset windows-mingw-release
 ```
 
-```powershell
+```sh
 ctest --preset windows-mingw-release
 ```
 
@@ -127,11 +168,11 @@ Developer prompt. It needs the Windows SDK.
 
 ### macOS
 
-```powershell
+```bash
 cmake --preset macos-release -DCMAKE_PREFIX_PATH=$HOME/Qt/6.8.3/macos
 ```
 
-```powershell
+```bash
 cmake --build --preset macos-release
 ```
 
@@ -139,17 +180,17 @@ This builds a universal binary (arm64 + x86_64), deployment target macOS 12.
 
 ### Linux
 
-```powershell
+```bash
 cmake --preset linux-release -DCMAKE_PREFIX_PATH=$HOME/Qt/6.8.3/gcc_64
 ```
 
-```powershell
+```bash
 cmake --build --preset linux-release
 ```
 
 ## Running
 
-```powershell
+```sh
 build/windows-mingw-release/FlipX.exe [file.pdf]
 ```
 
@@ -163,7 +204,7 @@ build/windows-mingw-release/FlipX.exe [file.pdf]
 A sample book for trying the reader can be generated with the bundled tool. It needs no
 binary files in the repository:
 
-```powershell
+```sh
 build/windows-mingw-release/flipx_samplebook.exe sample.pdf
 ```
 
@@ -189,11 +230,11 @@ binary fixtures.
 
 ## Packaging
 
-```powershell
+```sh
 cmake --install build/windows-mingw-release --prefix dist/FlipX
 ```
 
-```powershell
+```sh
 cd build/windows-mingw-release; cpack
 ```
 
@@ -231,8 +272,6 @@ three platforms. Its results are the first real check of macOS and Linux.
   signed or notarized.
 - On macOS, packaging needs a source path without spaces: Qt's deploy script passes the
   `-qmldir` option unquoted. (Windows works around this with its own deploy script.)
-- The bundled `LICENSE` is MIT as a placeholder. Choose the project licence before publishing.
-  Third-party licences are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ## Architecture
 
@@ -261,3 +300,20 @@ singleton. The application (`app/`) wires the services and exposes them to QML a
 5. Reading statistics; collections and tags in the library.
 6. Accessibility pass with screen readers on all three platforms.
 7. Right-to-left book support (spine on the right, mirrored turns).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Please read
+[CONTRIBUTING.md](CONTRIBUTING.md) first; it covers the build setup, code style, tests and how
+to report issues. Security problems go through [SECURITY.md](SECURITY.md), not public issues.
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Changes between releases are recorded in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+FlipX is released under the [MIT License](LICENSE).
+
+Binary distributions bundle dynamically linked third-party components (Qt under the LGPL v3,
+PDFium under BSD-3-Clause, and others). Their licences are listed in
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

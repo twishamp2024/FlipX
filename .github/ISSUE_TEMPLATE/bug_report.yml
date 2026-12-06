@@ -1,0 +1,60 @@
+name: Bug report
+description: Something in FlipX does not work as expected.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. **Security problems** (for example a PDF
+        that crashes FlipX or runs something without asking) must be reported privately:
+        see [SECURITY.md](https://github.com/twishamp2024/FlipX/blob/main/SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect to see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a PDF with ...
+        2. Switch to two-page layout
+        3. Drag the bottom-right corner ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: FlipX version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: os-details
+    attributes:
+      label: OS version and graphics backend
+      description: Both are printed at the top of `flipx.log` (for example "Windows 11 26H2, Direct3D 11").
+  - type: textarea
+    id: log
+    attributes:
+      label: Log output
+      description: Relevant lines from `flipx.log`. This is automatically formatted as code.
+      render: text
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, a sample PDF (only if it contains nothing private), or other context.

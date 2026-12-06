@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest an idea or improvement for FlipX.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [roadmap](https://github.com/twishamp2024/FlipX#roadmap) and
+        [known limitations](https://github.com/twishamp2024/FlipX#known-limitations) first;
+        your idea may already be planned.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe what you are trying to do and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How you imagine it working.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Reading and layouts
+        - Page-curl animation
+        - Library
+        - Search, bookmarks, navigation
+        - Settings and themes
+        - Packaging and platforms
+        - Other
